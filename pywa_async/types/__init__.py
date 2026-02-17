@@ -28,6 +28,7 @@ from .message_status import (
 from .others import (
     BusinessProfile,
     BusinessPhoneNumber,
+    CatalogProduct,
     CommerceSettings,
     Contact,
     Industry,
