@@ -488,6 +488,62 @@ class ReferredProduct:
 
 
 @dataclasses.dataclass(frozen=True, slots=True)
+class CatalogProduct(utils.APIObject):
+    """
+    Represents a product from a business catalog.
+
+    - See `Catalog API <https://developers.facebook.com/docs/marketing-api/catalog/reference>`_.
+
+    Attributes:
+        id: The product ID.
+        name: The name of the product.
+        description: The description of the product (optional).
+        retailer_id: Unique identifier of the product in the catalog (also referred to as ``Content ID`` or ``SKU``).
+        price: The price of the product (e.g. ``"100.00 USD"``).
+        sale_price: The sale price of the product (optional).
+        availability: The availability status of the product (optional).
+        image_url: The URL of the product image (optional).
+        url: The URL of the product page (optional).
+        brand: The brand of the product (optional).
+        currency: The currency of the product price (optional).
+        condition: The condition of the product (optional).
+        category: The category of the product (optional).
+    """
+
+    id: str
+    name: str
+    description: str | None
+    retailer_id: str
+    price: str
+    sale_price: str | None
+    availability: str | None
+    image_url: str | None
+    url: str | None
+    brand: str | None
+    currency: str | None
+    condition: str | None
+    category: str | None
+
+    @classmethod
+    def from_dict(cls, data: dict) -> CatalogProduct:
+        return cls(
+            id=data["id"],
+            name=data["name"],
+            description=data.get("description"),
+            retailer_id=data["retailer_id"],
+            price=data["price"],
+            sale_price=data.get("sale_price"),
+            availability=data.get("availability"),
+            image_url=data.get("image_url"),
+            url=data.get("url"),
+            brand=data.get("brand"),
+            currency=data.get("currency"),
+            condition=data.get("condition"),
+            category=data.get("category"),
+        )
+
+
+@dataclasses.dataclass(frozen=True, slots=True)
 class ReplyToMessage:
     """
     Represents a message that was replied to.
