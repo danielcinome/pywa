@@ -64,6 +64,7 @@ from .types import (
     CallPermissionUpdate,
     CallStatus,
     CallTerminate,
+    CatalogProduct,
     ChatOpened,
     Command,
     CommerceSettings,
@@ -2552,6 +2553,57 @@ class WhatsApp(Server, _HandlerDecorators, _Listeners):
                 data=data,
             )
         )
+
+    def get_catalog_products(
+        self,
+        catalog_id: str,
+        *,
+        sku: str | None = None,
+    ) -> list[CatalogProduct]:
+        """
+        Get products from a business catalog.
+
+        - This endpoint belongs to the `Meta Catalog API <https://developers.facebook.com/docs/marketing-api/catalog/reference>`_.
+        - Requires the ``catalog_management`` or ``business_management`` permission on the access token.
+        - To get the catalog ID, use :py:func:`~pywa.client.WhatsApp.get_commerce_settings` or the `Commerce Manager <https://business.facebook.com/commerce/>`_.
+
+        Example:
+
+            >>> wa = WhatsApp(...)
+            >>> products = wa.get_catalog_products(catalog_id='1234567890')
+            >>> for product in products:
+            ...     print(product.name, product.price)
+
+        Example with SKU filter (e.g. from a :class:`~pywa.types.others.ReferredProduct`)::
+
+            >>> @wa.on_message(filters.has_referred_product)
+            ... def on_product_inquiry(_: WhatsApp, msg: Message):
+            ...     ref = msg.reply_to_message.referred_product
+            ...     products = wa.get_catalog_products(
+            ...         catalog_id=ref.catalog_id,
+            ...         sku=ref.sku,
+            ...     )
+
+        Args:
+            catalog_id: The ID of the catalog to get products from.
+            sku: Filter by product SKU / retailer ID (optional). When provided, only the product with this SKU will be returned.
+
+        Returns:
+            The products from the catalog.
+
+        Raises:
+            WhatsAppError: If the request fails (e.g. missing ``catalog_management`` permission on the access token).
+        """
+        import json
+
+        return [
+            CatalogProduct.from_dict(product)
+            for product in self.api.get_catalog_products(
+                catalog_id=catalog_id,
+                fields=CatalogProduct._api_fields(),
+                filter=json.dumps({"retailer_id": {"eq": sku}}) if sku else None,
+            ).get("data", [])
+        ]
 
     def create_template(
         self,

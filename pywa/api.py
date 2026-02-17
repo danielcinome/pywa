@@ -1067,6 +1067,58 @@ class GraphAPI:
             params=data,
         )
 
+    def get_catalog_products(
+        self,
+        catalog_id: str,
+        fields: tuple[str, ...] | None = None,
+        filter: str | None = None,
+    ) -> dict:
+        """
+        Get products from a business catalog.
+
+        - This endpoint belongs to the `Meta Catalog API <https://developers.facebook.com/docs/marketing-api/catalog/reference>`_.
+        - Requires the ``catalog_management`` or ``business_management`` permission on the access token.
+
+        Return example::
+
+            {
+              "data": [
+                {
+                  "id": "1234567890",
+                  "name": "iPhone 15",
+                  "retailer_id": "fh8aktlfx8",
+                  "price": "999.00 USD",
+                  "availability": "in stock",
+                  "image_url": "https://example.com/image.jpg"
+                }
+              ],
+              "paging": {
+                "cursors": {
+                  "before": "xxx",
+                  "after": "yyy"
+                }
+              }
+            }
+
+        Args:
+            catalog_id: The ID of the catalog.
+            fields: The fields to get. If None, all fields will be returned.
+            filter: A JSON filter string to filter products (e.g. ``'{"retailer_id":{"eq":"SKU123"}}'``).
+
+        Returns:
+            The products from the catalog.
+        """
+        params = {}
+        if fields:
+            params["fields"] = ",".join(fields)
+        if filter:
+            params["filter"] = filter
+        return self._make_request(
+            method="GET",
+            endpoint=f"/{catalog_id}/products",
+            params=params or None,
+        )
+
     def create_template(
         self,
         waba_id: str,
