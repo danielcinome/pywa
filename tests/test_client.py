@@ -929,3 +929,50 @@ def test_send_products(api, client):
         biz_opaque_callback_data=None,
         recipient_identity_key_hash=None,
     )
+
+
+def test_get_catalog_products(api, client):
+    api.get_catalog_products.return_value = {
+        "data": [
+            {
+                "id": "123",
+                "name": "iPhone 15",
+                "retailer_id": "IPHONE_15",
+                "price": "999.00 USD",
+                "description": "Latest iPhone",
+                "sale_price": None,
+                "availability": "in stock",
+                "image_url": "https://example.com/img.jpg",
+                "url": "https://example.com/product",
+                "brand": "Apple",
+                "currency": "USD",
+                "condition": "new",
+                "category": "Electronics",
+            }
+        ]
+    }
+    products = client.get_catalog_products(catalog_id="CATALOG_123")
+    assert len(products) == 1
+    assert products[0].name == "iPhone 15"
+    assert products[0].retailer_id == "IPHONE_15"
+    api.get_catalog_products.assert_called_once_with(
+        catalog_id="CATALOG_123",
+        fields=types.CatalogProduct._api_fields(),
+        filter=None,
+    )
+
+
+def test_get_catalog_products_with_sku(api, client):
+    api.get_catalog_products.return_value = {"data": []}
+    client.get_catalog_products(catalog_id="CATALOG_123", sku="SKU_1")
+    api.get_catalog_products.assert_called_once_with(
+        catalog_id="CATALOG_123",
+        fields=types.CatalogProduct._api_fields(),
+        filter='{"retailer_id": {"eq": "SKU_1"}}',
+    )
+
+
+def test_get_catalog_products_empty(api, client):
+    api.get_catalog_products.return_value = {"data": []}
+    products = client.get_catalog_products(catalog_id="CATALOG_123")
+    assert products == []
